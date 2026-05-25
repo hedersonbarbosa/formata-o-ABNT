@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Trabalho Acadêmico Científico - ABNT</title>
+    <script src="https://unpkg.com/docx@7.8.2/build/index.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #cbd5e1;
+            --text: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 30px 15px; line-height: 1.5; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card); padding: 35px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h1 { color: var(--primary); font-size: 26px; margin-bottom: 5px; text-align: center; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 30px; font-size: 14px; }
+        
+        .section { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 25px; margin-bottom: 25px; position: relative; }
+        .section h2 { font-size: 16px; color: var(--primary); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } .full-width { grid-column: span 2; } }
+        
+        .form-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        label { font-weight: 600; font-size: 13px; margin-bottom: 6px; color: #475569; }
+        input, select, textarea { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; color: var(--text); }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        textarea { resize: vertical; min-height: 100px; }
+        
+        /* Estilos do Bloco Dinâmico do Desenvolvimento */
+        .dev-dynamic-block { background: #ffffff; border: 2px solid #e2e8f0; border-left: 5px solid var(--accent); border-radius: 6px; padding: 20px; margin-bottom: 20px; position: relative; }
+        .dev-dynamic-block .btn-remove-sec { position: absolute; top: 15px; right: 15px; background: var(--danger); color: white; border: none; padding: 5px 10px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        .dev-dynamic-block h4 { color: var(--accent); font-size: 14px; margin-bottom: 15px; text-transform: uppercase; }
+        
+        .optional-field { display: none; background: #f8fafc; padding: 15px; border-left: 4px solid var(--accent); margin-top: 10px; border-radius: 0 6px 6px 0; }
+        .btn-toggle { background: #e2e8f0; color: var(--primary); padding: 6px 12px; border: none; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; margin-bottom: 10px; margin-right: 5px; transition: all 0.2s; }
+        .btn-toggle.active { background: var(--accent); color: white; }
+        
+        .btn-add-section { background: var(--accent); color: white; padding: 12px 20px; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; display: inline-block; margin-bottom: 20px; transition: background 0.2s; }
+        .btn-add-section:hover { background: #1d4ed8; }
+        
+        .panel-optional { margin-bottom: 15px; padding: 10px; background: #f8fafc; border-radius: 6px; border: 1px dashed var(--border); }
+        .citation-panel { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 15px; margin-top: 10px; }
+        
+        button.btn-main { display: block; width: 100%; padding: 16px; background: var(--success); color: white; border: none; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 20px; box-shadow: 0 4px 6px rgba(22, 163, 74, 0.2); }
+        button.btn-main:hover { background: #15803d; }
+        .info-tag { font-size: 12px; color: #2563eb; font-weight: 500; margin-top: 8px; display: block; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gerador de Monografias e TCC Avançado (ABNT)</h1>
+    <p class="subtitle">Estrutura ilimitada. Crie quantas seções secundárias precisar no Desenvolvimento. Cada uma gerenciará seu próprio texto e citações (Curtas ou Longas).</p>
+
+    <div class="section">
+        <h2>1. Configurações Globais</h2>
+        <div class="grid">
+            <div class="form-group">
+                <label for="fontFamily">Fonte do Trabalho</label>
+                <select id="fontFamily">
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fontSize">Tamanho do Texto</label>
+                <select id="fontSize">
+                    <option value="12">12 (Padrão)</option>
+                    <option value="11">11</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>2. Identificação Base (Capa e Folha de Rosto)</h2>
+        <div class="grid">
+            <div class="form-group full-width">
+                <label for="institution">Instituição / Universidade</label>
+                <input type="text" id="institution" value="UNIVERSIDADE FEDERAL DO BRASIL">
+            </div>
+            <div class="form-group">
+                <label for="author">Nome do Autor</label>
+                <input type="text" id="author" value="JOÃO SILVA DOS SANTOS">
+            </div>
+            <div class="form-group">
+                <label for="title">Título do Trabalho</label>
+                <input type="text" id="title" value="A INFLUÊNCIA DA TECNOLOGIA NA APRENDIZAGEM">
+            </div>
+            <div class="form-group full-width">
+                <label for="purpose">Nota de Finalidade (Folha de Rosto)</label>
+                <textarea id="purpose">Trabalho de Conclusão de Curso apresentado ao Instituto de Tecnologia da Universidade Federal do Brasil, como requisito parcial para a obtenção do título de Bacharel em Ciência da Computação.</textarea>
+            </div>
+            <div class="form-group">
+                <label for="city">Cidade</label>
+                <input type="text" id="city" value="São Paulo">
+            </div>
+            <div class="form-group">
+                <label for="year">Ano</label>
+                <input type="number" id="year" value="2026">
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>3. Gerenciar Elementos Pré-Textuais</h2>
+        <p style="font-size: 12px; margin-bottom: 10px; color:#64748b;">Clique para ativar as seções opcionais que deseja incluir:</p>
+        
+        <div class="panel-optional">
+            <button class="btn-toggle" onclick="toggleField('sec_errata', this)">± Errata (Opcional)</button>
+            <button class="btn-toggle" onclick="toggleField('sec_dedicatoria', this)">± Dedicatória (Opcional)</button>
+            <button class="btn-toggle" onclick="toggleField('sec_agradecimentos', this)">± Agradecimentos (Opcional)</button>
+            <button class="btn-toggle" onclick="toggleField('sec_epigrafe', this)">± Epígrafe (Opcional)</button>
+            <button class="btn-toggle" onclick="toggleField('sec_listas', this)">± Listas de Ilustrações/Tabelas (Opcional)</button>
+        </div>
+
+        <div id="sec_errata" class="optional-field">
+            <label>Texto da Errata</label>
+            <textarea id="txt_errata" placeholder="Ex: Onde se lê X, leia-se Y..."></textarea>
+        </div>
+        <div id="sec_dedicatoria" class="optional-field">
+            <label>Texto da Dedicatória</label>
+            <textarea id="txt_dedicatoria" placeholder="Dedico este trabalho aos meus pais..."></textarea>
+        </div>
+        <div id="sec_agradecimentos" class="optional-field">
+            <label>Texto dos Agradecimentos</label>
+            <textarea id="txt_agradecimentos" placeholder="Agradeço primeiramente a Deus, ao meu orientador..."></textarea>
+        </div>
+        <div id="sec_epigrafe" class="optional-field">
+            <label>Texto da Epígrafe (Frase Inspiradora)</label>
+            <textarea id="txt_epigrafe" placeholder="&quot;O sucesso é a soma de pequenos esforços...&quot;"></textarea>
+        </div>
+        <div id="sec_listas" class="optional-field">
+            <label>Conteúdo das Listas (Ilustrações / Tabelas)</label>
+            <textarea id="txt_listas" placeholder="Figura 1 – Gráfico de desempenho computacional......... 12"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-top: 15px;">
+            <label>Resumo (Obrigatório)</label>
+            <textarea id="txt_resumo">Este trabalho apresenta uma investigação detalhada sobre a adoção de metodologias digitais em salas de aula acadêmicas. Os resultados sugerem que houve um incremento na absorção do conteúdo prático de 25% através do uso inteligente das mídias integradas.</textarea>
+        </div>
+        <div class="form-group">
+            <label>Abstract (Obrigatório)</label>
+            <textarea id="txt_abstract">This study presents a detailed investigation regarding the adoption of digital methodologies in academic classrooms. The results suggest an increase of 25% in practical content absorption through the clever use of integrated media.</textarea>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>4. Elementos Textuais e Desenvolvimento</h2>
+        
+        <div class="form-group">
+            <label>1. INTRODUÇÃO (Obrigatório)</label>
+            <textarea id="txt_introducao">A introdução serve para contextualizar o leitor sobre a área do estudo realizado. Apresenta-se o problema, as hipóteses formuladas e os objetivos primordiais alcançados nesta exploração acadêmica.</textarea>
+        </div>
+
+        <h3 style="font-size: 14px; color: var(--primary); margin: 25px 0 10px 0; text-transform: uppercase;">2. DESENVOLVIMENTO (Seções Ilimitadas)</h3>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Adicione quantas partes/capítulos precisar para compor o corpo do seu desenvolvimento. Cada item vira uma subseção (2.1, 2.2, etc.).</p>
+
+        <div id="dev_sections_container"></div>
+
+        <button type="button" class="btn-add-section" onclick="adicionarNovaSecaoDev()">➕ Adicionar Nova Seção ao Desenvolvimento</button>
+
+        <div class="form-group" style="margin-top: 25px;">
+            <label>3. CONCLUSÃO (Obrigatório)</label>
+            <textarea id="txt_conclusao">Nas considerações finais ou conclusão, recapitulam-se as descobertas, apontando as limitações do estudo atual e direcionando futuras pesquisas na área acadêmica correspondente.</textarea>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>5. Elementos Pós-Textuais</h2>
+        <div class="form-group">
+            <label>Referências Bibliográficas (Obrigatório)</label>
+            <textarea id="txt_referencias">ALMEIDA, Roberto. Metodologia do Trabalho Científico. 4. ed. Rio de Janeiro: Lucerna, 2023.
+SANTOS, Lucas. Estruturas Analíticas Experimentais. Belo Horizonte: Interciência, 2024.
+SILVA, Maria. Novas Fronteiras da Educação Tecnológica. São Paulo: Atlas, 2025.</textarea>
+        </div>
+
+        <div class="panel-optional">
+            <button class="btn-toggle" onclick="toggleField('sec_glossario', this)">± Glossário (Opcional)</button>
+            <button class="btn-toggle" onclick="toggleField('sec_apendices', this)">± Apêndices (Opcional)</button>
+            <button class="btn-toggle" onclick="toggleField('sec_anexos', this)">± Anexos (Opcional)</button>
+        </div>
+
+        <div id="sec_glossario" class="optional-field">
+            <label>Glossário</label>
+            <textarea id="txt_glossario" placeholder="Termo - Definição do termo utilizado..."></textarea>
+        </div>
+        <div id="sec_apendices" class="optional-field">
+            <label>Apêndices</label>
+            <textarea id="txt_apendices" placeholder="APÊNDICE A – Questionário aplicado aos alunos..."></textarea>
+        </div>
+        <div id="sec_anexos" class="optional-field">
+            <label>Anexos</label>
+            <textarea id="txt_anexos" placeholder="ANEXO A – Estatuto Nacional de Diretrizes..."></textarea>
+        </div>
+    </div>
+
+    <button type="button" class="btn-main" onclick="gerarTrabalhoDocx()">Gerar e Baixar Trabalho Acadêmico .DOCX</button>
+    <p class="info-tag">🚨 Lembrete: Ao abrir no Word, clique com o botão direito no Sumário e selecione "Atualizar campo" para ajustar o índice!</p>
+</div>
+
+<script>
+    // Contador global para dar IDs exclusivos aos elementos gerados em tempo real
+    let devSectionCounter = 0;
+
+    // Valores padrão iniciais para preencher as duas primeiras seções automáticas
+    const padroesIniciais = [
+        { titulo: "Fundamentação Teórica", texto: "No cenário de desenvolvimento atual, percebe-se a necessidade imperativa de fundamentação teórica sólida e amparada nas principais correntes de pesquisa reconhecidas pela comunidade.", autor: "Silva", ano: "2025", pag: "45", txtCit: "A pesquisa científica exige rigor metodológico para a devida validação dos dados." },
+        { titulo: "Metodologia Aplicada", texto: "A abordagem metodológica baseia-se em uma análise de caráter empírico-quantitativo através da coleta direta controlada no ambiente de testes laboratorial computacional.", autor: "Santos", ano: "2024", pag: "112", txtCit: "O processo de coleta de dados deve ser registrado detalhadamente para garantir a reprodutibilidade dos experimentos. A análise estatística posterior confirmará as hipóteses iniciais." }
+    ];
+
+    // Executa ao carregar a página para já iniciar com duas seções padrão exemplificadas
+    window.onload = function() {
+        adicionarNovaSecaoDev(padroesIniciais[0]);
+        adicionarNovaSecaoDev(padroesIniciais[1]);
+    };
+
+    function adicionarNovaSecaoDev(dadosInstanciados = null) {
+        devSectionCounter++;
+        const container = document.getElementById('dev_sections_container');
+        
+        const idSec = `dev_sec_${devSectionCounter}`;
+        const idCitPanel = `cit_panel_${devSectionCounter}`;
+
+        const t_valor = dadosInstanciados ? dadosInstanciados.titulo : `Nova Subseção`;
+        const txt_valor = dadosInstanciados ? dadosInstanciados.texto : `Insira o corpo de texto teórico desta seção aqui...`;
+        const aut_valor = dadosInstanciados ? dadosInstanciados.autor : `Sobrenome`;
+        const ano_valor = dadosInstanciados ? dadosInstanciados.ano : `2026`;
+        const pag_valor = dadosInstanciados ? dadosInstanciados.pag : `10`;
+        const cit_valor = dadosInstanciados ? dadosInstanciados.txtCit : `Frase ou paráfrase extraída do livro pesquisado.`;
+
+        const divElement = document.createElement('div');
+        divElement.className = 'dev-dynamic-block';
+        divElement.id = idSec;
+        divElement.setAttribute('data-index', devSectionCounter);
+
+        divElement.innerHTML = `
+            <button type="button" class="btn-remove-sec" onclick="removerSecaoDev('${idSec}')">Remover Seção</button>
+            <h4 class="subsecao-label">Seção do Desenvolvimento</h4>
+            
+            <div class="grid" style="margin-bottom: 10px;">
+                <div class="form-group full-width">
+                    <label>Título da Subseção</label>
+                    <input type="text" class="input-title-dev" value="${t_valor}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Texto do Conteúdo</label>
+                <textarea class="textarea-content-dev">${txt_valor}</textarea>
+            </div>
+
+            <button type="button" class="btn-toggle" onclick="toggleField('${idCitPanel}', this)">± Adicionar Citação nesta seção</button>
+            
+            <div id="${idCitPanel}" class="optional-field">
+                <div class="citation-panel">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>Tipo de Citação</label>
+                            <select class="select-tipo-cit">
+                                <option value="curta_autor" ${dadosInstanciados && devSectionCounter===1 ? 'selected':''}>Curta - Autor no fluxo (Segundo Autor...)</option>
+                                <option value="curta_fim">Curta - Autor no fim (...exige rigor (AUTOR, ano))</option>
+                                <option value="longa" ${dadosInstanciados && devSectionCounter===2 ? 'selected':''}>Longa (+ de 3 linhas - Recuo 4cm, Fonte 10, Simples)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Autor(es)</label>
+                            <input type="text" class="input-autor-cit" value="${aut_valor}">
+                        </div>
+                        <div class="form-group">
+                            <label>Ano</label>
+                            <input type="number" class="input-ano-cit" value="${ano_valor}">
+                        </div>
+                        <div class="form-group">
+                            <label>Página</label>
+                            <input type="text" class="input-pag-cit" value="${pag_valor}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Texto Base da Citação</label>
+                        <textarea class="textarea-texto-cit">${cit_valor}</textarea>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(divElement);
+        atualizarLabelsSubsecoes();
+    }
+
+    function removerSecaoDev(idSec) {
+        const el = document.getElementById(idSec);
+        if(el) {
+            el.remove();
+            atualizarLabelsSubsecoes();
+        }
+    }
+
+    function atualizarLabelsSubsecoes() {
+        const blocos = document.querySelectorAll('.dev-dynamic-block');
+        blocos.forEach((bloco, index) => {
+            const label = bloco.querySelector('.subsecao-label');
+            if(label) {
+                label.innerText = `Seção Secundária 2.${index + 1}`;
+            }
+        });
+    }
+
+    function toggleField(id, btn) {
+        const field = document.getElementById(id);
+        if (field.style.display === "block") {
+            field.style.display = "none";
+            if(btn) btn.classList.remove('active');
+        } else {
+            field.style.display = "block";
+            if(btn) btn.classList.add('active');
+        }
+    }
+
+    function isFieldActive(id) {
+        const el = document.getElementById(id);
+        return el && el.style.display === "block";
+    }
+
+    function gerarTrabalhoDocx() {
+        const docxLib = window.docx;
+        if (!docxLib) {
+            alert("A biblioteca interna está carregando. Por favor, aguarde.");
+            return;
+        }
+
+        try {
+            const { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, TableOfContents, Header } = docxLib;
+
+            const fonte = document.getElementById('fontFamily').value;
+            const tamanhoTexto = parseInt(document.getElementById('fontSize').value);
+            const instituicao = document.getElementById('institution').value.toUpperCase().trim();
+            const autor = document.getElementById('author').value.toUpperCase().trim();
+            const titulo = document.getElementById('title').value.toUpperCase().trim();
+            const finalidade = document.getElementById('purpose').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const ano = document.getElementById('year').value.trim();
+
+            const margensABNT = { top: 1701, left: 1701, bottom: 1134, right: 1134 };
+
+            const secoesPreTextuais = [];
+            const secoesTextuaisEPos = [];
+
+            let paginasPreTextuaisCount = 1; 
+
+            // --- CAPA ---
+            secoesPreTextuais.push(
+                new Paragraph({ children: [new TextRun({ text: instituicao, bold: true, size: (tamanhoTexto+2)*2 })], alignment: AlignmentType.CENTER, spacing: { after: 1800 } }),
+                new Paragraph({ children: [new TextRun({ text: autor, bold: true, size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER, spacing: { after: 2800 } }),
+                new Paragraph({ children: [new TextRun({ text: titulo, bold: true, size: (tamanhoTexto+4)*2 })], alignment: AlignmentType.CENTER, spacing: { after: 4000 } }),
+                new Paragraph({ children: [new TextRun({ text: city, size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER, spacing: { after: 120 } }),
+                new Paragraph({ children: [new TextRun({ text: ano, size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER })
+            );
+
+            // --- FOLHA DE ROSTO ---
+            paginasPreTextuaisCount++;
+            secoesPreTextuais.push(
+                new Paragraph({ children: [new TextRun({ text: autor, bold: true, size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER, pageBreakBefore: true, spacing: { after: 2200 } }),
+                new Paragraph({ children: [new TextRun({ text: titulo, bold: true, size: (tamanhoTexto+2)*2 })], alignment: AlignmentType.CENTER, spacing: { after: 1800 } }),
+                new Paragraph({ children: [new TextRun({ text: finalidade, size: (tamanhoTexto-1)*2 })], alignment: AlignmentType.JUSTIFY, spacing: { left: 4536, after: 2500 } }), 
+                new Paragraph({ children: [new TextRun({ text: city, size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER, spacing: { after: 120 } }),
+                new Paragraph({ children: [new TextRun({ text: ano, size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER })
+            );
+
+            if (isFieldActive('sec_errata')) {
+                paginasPreTextuaisCount++;
+                secoesPreTextuais.push(
+                    new Paragraph({ children: [new TextRun({ text: "ERRATA", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_errata').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY })
+                );
+            }
+
+            paginasPreTextuaisCount++; 
+            secoesPreTextuais.push(
+                new Paragraph({ children: [new TextRun({ text: "FOLHA DE APROVAÇÃO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 600 } }),
+                new Paragraph({ children: [new TextRun({ text: `${autor}\n\n${titulo}\n\nTrabalho aprovado em ____ de ______________ de ______:`, size: tamanhoTexto*2 })], spacing: { after: 1500 } }),
+                new Paragraph({ children: [new TextRun({ text: "_________________________________________\nBanca Examinadora - Prof. Dr. Orientador", size: tamanhoTexto*2 })], alignment: AlignmentType.CENTER })
+            );
+
+            if (isFieldActive('sec_dedicatoria')) {
+                paginasPreTextuaisCount++;
+                secoesPreTextuais.push(
+                    new Paragraph({ children: [new TextRun({ text: "DEDICATÓRIA", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_dedicatoria').value, italic: true, size: tamanhoTexto*2 })], alignment: AlignmentType.RIGHT, spacing: { before: 4000 } })
+                );
+            }
+
+            if (isFieldActive('sec_agradecimentos')) {
+                paginasPreTextuaisCount++;
+                secoesPreTextuais.push(
+                    new Paragraph({ children: [new TextRun({ text: "AGRADECIMENTOS", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_agradecimentos').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY })
+                );
+            }
+
+            if (isFieldActive('sec_epigrafe')) {
+                paginasPreTextuaisCount++;
+                secoesPreTextuais.push(
+                    new Paragraph({ children: [new TextRun({ text: "EPÍGRAFE", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_epigrafe').value, italic: true, size: tamanhoTexto*2 })], alignment: AlignmentType.RIGHT, spacing: { before: 5000 } })
+                );
+            }
+
+            paginasPreTextuaisCount += 2;
+            secoesPreTextuais.push(
+                new Paragraph({ children: [new TextRun({ text: "RESUMO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_resumo').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY, spacing: { after: 400 } }),
+                new Paragraph({ children: [new TextRun({ text: "Palavras-chave: Metodologia. Tecnologia. Estudo Científico.", bold: true, size: tamanhoTexto*2 })] }),
+                
+                new Paragraph({ children: [new TextRun({ text: "ABSTRACT", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_abstract').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY, spacing: { after: 400 } }),
+                new Paragraph({ children: [new TextRun({ text: "Keywords: Methodology. Technology. Scientific Study.", bold: true, size: tamanhoTexto*2 })] })
+            );
+
+            if (isFieldActive('sec_listas')) {
+                paginasPreTextuaisCount++;
+                secoesPreTextuais.push(
+                    new Paragraph({ children: [new TextRun({ text: "LISTA DE ILUSTRAÇÕES E TABELAS", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_listas').value, size: tamanhoTexto*2 })], alignment: AlignmentType.LEFT, spacing: { line: 360 } })
+                );
+            }
+
+            secoesPreTextuais.push(
+                new Paragraph({ children: [new TextRun({ text: "SUMÁRIO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                new TableOfContents("Sumário", { hyperlink: true, headingStyleRange: "1-2" })
+            );
+
+            // --- INÍCIO TEXTUAIS CONTADOS ---
+            const paginaInicioTextual = paginasPreTextuaisCount + 2; 
+
+            // 1. Introdução
+            secoesTextuaisEPos.push(
+                new Paragraph({ children: [new TextRun({ text: "1 INTRODUÇÃO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, spacing: { before: 240, after: 360 } }),
+                new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_introducao').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY, spacing: { line: 360, after: 240 } })
+            );
+
+            // TÍTULO DO DESENVOLVIMENTO (CAPÍTULO 2)
+            secoesTextuaisEPos.push(
+                new Paragraph({ children: [new TextRun({ text: "2 DESENVOLVIMENTO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, spacing: { before: 240, after: 360 } })
+            );
+
+            // VARREDURA COMPLETA PELAS SEÇÕES INFINITAS ADICIONADAS PELO USUÁRIO
+            const blocosDinâmicos = document.querySelectorAll('.dev-dynamic-block');
+            blocosDinâmicos.forEach((bloco, index) => {
+                const subNum = index + 1;
+                const tituloSub = bloco.querySelector('.input-title-dev').value.trim().toUpperCase();
+                const conteudoSub = bloco.querySelector('.textarea-content-dev').value.trim();
+                
+                // Adiciona o cabeçalho 2.X correspondente
+                secoesTextuaisEPos.push(
+                    new Paragraph({ 
+                        children: [new TextRun({ text: `2.${subNum} ${tituloSub}`, bold: true, size: tamanhoTexto*2 })], 
+                        heading: HeadingLevel.HEADING_2, 
+                        spacing: { before: 180, after: 180 } 
+                    }),
+                    new Paragraph({ 
+                        children: [new TextRun({ text: conteudoSub, size: tamanhoTexto*2 })], 
+                        alignment: AlignmentType.JUSTIFY, 
+                        spacing: { line: 360, after: 180 } 
+                    })
+                );
+
+                // Captura e processa a citação deste bloco caso o painel esteja aberto (ativo)
+                const indexGlobal = bloco.getAttribute('data-index');
+                const panelId = `cit_panel_${indexGlobal}`;
+                
+                if (isFieldActive(panelId)) {
+                    const tipo = bloco.querySelector('.select-tipo-cit').value;
+                    const c_autor = bloco.querySelector('.input-autor-cit').value.trim();
+                    const c_ano = bloco.querySelector('.input-ano-cit').value.trim();
+                    const c_pag = bloco.querySelector('.input-pag-cit').value.trim();
+                    const c_texto = bloco.querySelector('.textarea-texto-cit').value.trim();
+
+                    const pagStr = c_pag ? `, p. ${c_pag}` : '';
+
+                    if (tipo === 'longa') {
+                        // REGRA LONGA: Isolado, sem aspas, recuo de 4cm (4536 twips), fonte tamanho 10 (size: 20), espaçamento simples (line: 240)
+                        secoesTextuaisEPos.push(new Paragraph({
+                            children: [new TextRun({ text: `${c_texto} (${c_autor.toUpperCase()}, ${c_ano}${pagStr}).`, size: 20 })],
+                            alignment: AlignmentType.JUSTIFY,
+                            spacing: { left: 4536, before: 180, after: 180, line: 240 }
+                        }));
+                    } else {
+                        // REGRA CURTA: Integrada com aspas duplas no fluxo
+                        let textoFormatado = "";
+                        if (tipo === 'curta_autor') {
+                            textoFormatado = `Segundo ${c_autor} (${c_ano}${pagStr}), "${c_texto}"`;
+                        } else if (tipo === 'curta_fim') {
+                            textoFormatado = `"${c_texto}" (${c_autor.toUpperCase()}, ${c_ano}${pagStr}).`;
+                        }
+
+                        secoesTextuaisEPos.push(new Paragraph({
+                            children: [new TextRun({ text: textoFormatado, size: tamanhoTexto*2 })],
+                            alignment: AlignmentType.JUSTIFY,
+                            spacing: { line: 360, after: 240 }
+                        }));
+                    }
+                }
+            });
+
+            // 3. Conclusão
+            secoesTextuaisEPos.push(
+                new Paragraph({ children: [new TextRun({ text: "3 CONCLUSÃO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, spacing: { before: 240, after: 360 } }),
+                new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_conclusao').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY, spacing: { line: 360, after: 240 } })
+            );
+
+            // 4. Referências
+            secoesTextuaisEPos.push(new Paragraph({ children: [new TextRun({ text: "REFERÊNCIAS", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { before: 240, after: 360 } }));
+            document.getElementById('txt_referencias').value.split('\n').forEach(ref => {
+                if (ref.trim().length > 0) {
+                    secoesTextuaisEPos.push(new Paragraph({ children: [new TextRun({ text: ref.trim(), size: tamanhoTexto*2 })], alignment: AlignmentType.LEFT, spacing: { line: 240, after: 180 } }));
+                }
+            });
+
+            // Pós-Textuais Opcionais
+            if (isFieldActive('sec_glossario')) {
+                secoesTextuaisEPos.push(
+                    new Paragraph({ children: [new TextRun({ text: "GLOSSÁRIO", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_glossario').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY })
+                );
+            }
+            if (isFieldActive('sec_apendices')) {
+                secoesTextuaisEPos.push(
+                    new Paragraph({ children: [new TextRun({ text: "APÊNDICES", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_apendices').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY })
+                );
+            }
+            if (isFieldActive('sec_anexos')) {
+                secoesTextuaisEPos.push(
+                    new Paragraph({ children: [new TextRun({ text: "ANEXOS", bold: true, size: (tamanhoTexto+2)*2 })], heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 400 } }),
+                    new Paragraph({ children: [new TextRun({ text: document.getElementById('txt_anexos').value, size: tamanhoTexto*2 })], alignment: AlignmentType.JUSTIFY })
+                );
+            }
+
+            // COMPILAÇÃO COMPLETA DO ARQUIVO DOCX
+            const doc = new Document({
+                sections: [
+                    { properties: { page: { margins: margensABNT } }, children: secoesPreTextuais },
+                    {
+                        properties: { page: { margins: margensABNT }, pageNumber: { start: paginaInicioTextual } },
+                        headers: {
+                            default: new Header({
+                                children: [
+                                    new Paragraph({
+                                        alignment: AlignmentType.RIGHT,
+                                        children: [new TextRun({ children: [docxLib.PageNumber.CURRENT], font: fonte, size: 20 })]
+                                    })
+                                ]
+                            })
+                        },
+                        children: secoesTextuaisEPos
+                    }
+                ],
+                styles: { default: { document: { run: { font: fonte, color: "000000" } } } }
+            });
+
+            Packer.toBlob(doc).then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "TCC_Ilimitado_ABNT.docx";
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            });
+
+        } catch (error) {
+            alert("Erro na compilação estrutural infinita: " + error.message);
+        }
+    }
+</script>
+
+</body>
+</html>
